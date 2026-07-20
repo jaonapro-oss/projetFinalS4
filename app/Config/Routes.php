@@ -37,7 +37,7 @@ $routes->get('client/logout', 'AuthController::logout');
 
 
 
-$routes->group('client', function ($routes) {
+$routes->group('client', ['filter' => 'auth'],function ($routes) {
 
     $routes->get('dashboard', 'ClientDashboardController::index');
 
@@ -58,3 +58,5 @@ $routes->group('client', function ($routes) {
 
     $routes->get('historique', 'Client\HistoriqueController::index');
 });
+
+$routes->get('/', 'AccueilController::index');

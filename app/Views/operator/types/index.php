@@ -1,84 +1,51 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Gestion des Types d'Opérations</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f9f9f9; }
-        .container { max-width: 800px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        h1, h2 { color: #333; }
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
-        th { background-color: #f2f2f2; }
-        .btn { padding: 6px 12px; text-decoration: none; border-radius: 4px; color: white; cursor: pointer; border: none;}
-        .btn-success { background-color: #28a745; }
-        .btn-danger { background-color: #dc3545; }
-        .alert { padding: 10px; margin-bottom: 15px; border-radius: 4px; }
-        .alert-success { background-color: #d4edda; color: #155724; }
-        .alert-danger { background-color: #f8d7da; color: #721c24; }
-        .form-inline { display: flex; gap: 10px; align-items: center; background: #f0f0f0; padding: 15px; border-radius: 4px;}
-        input[type="text"] { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
-    </style>
-</head>
-<body>
+<?= $this->extend('layout/operator') ?>
 
-<div class="container">
-    <h1>Configuration des Types d'Opérations</h1>
-    <hr>
+<?= $this->section('title') ?>Gestion des types<?= $this->endSection() ?>
 
-    <!-- Messages Flash -->
-    <?php if (session()->getFlashdata('success')): ?>
-        <div class="alert alert-success"><?= session()->getFlashdata('success') ?></div>
-    <?php endif; ?>
+<?= $this->section('content') ?>
+<div class="space-y-6">
+    <section class="bg-surface rounded-2xl shadow-sm border border-outline-variant/30 p-6">
+        <h3 class="text-lg font-bold text-secondary mb-4">Créer un nouveau type</h3>
+        <form action="<?= base_url('operator/types/store') ?>" method="post" class="grid gap-3 md:grid-cols-3">
+            <?= csrf_field() ?>
+            <input type="text" name="code" placeholder="Code interne" value="<?= old('code') ?>" required class="rounded-xl border border-outline-variant px-4 py-3">
+            <input type="text" name="nom" placeholder="Nom public" value="<?= old('nom') ?>" required class="rounded-xl border border-outline-variant px-4 py-3">
+            <button type="submit" class="px-4 py-3 rounded-xl bg-primary text-white font-semibold">Créer</button>
+        </form>
+    </section>
 
-    <?php if (session()->getFlashdata('errors')): ?>
-        <div class="alert alert-danger">
-            <?php foreach (session()->getFlashdata('errors') as $error): ?>
-                <p style="margin: 0;"><?= esc($error) ?></p>
-            <?php endforeach; ?>
-        </div>
-    <?php endif; ?>
-
-    <h2>Créer un nouveau type</h2>
-    <form action="<?= base_url('operator/types/store') ?>" method="post" class="form-inline">
-        <?= csrf_field() ?>
-        <input type="text" name="code" placeholder="Code (ex: RETRAIT)" value="<?= old('code') ?>" required>
-        <input type="text" name="nom" placeholder="Nom Public (ex: Retrait en agence)" value="<?= old('nom') ?>" required>
-        <button type="submit" class="btn btn-success">Créer</button>
-    </form>
-
-    <h2>Types Enregistrés</h2>
-    <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Code Interne (Système)</th>
-                <th>Nom Public</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php if (!empty($types)): ?>
-                <?php foreach ($types as $t): ?>
-                    <tr>
-                        <td><?= $t['id'] ?></td>
-                        <td><code><?= esc($t['code']) ?></code></td>
-                        <td><?= esc($t['nom']) ?></td>
-                        <td>
-                            <a href="<?= base_url('operator/types/delete/'.$t['id']) ?>" class="btn btn-danger" onclick="return confirm('Supprimer ce type d\'opération ?')">
-                                Supprimer
-                            </a>
-                        </td>
+    <section class="bg-surface rounded-2xl shadow-sm border border-outline-variant/30 p-6">
+        <h3 class="text-lg font-bold text-secondary mb-4">Types enregistrés</h3>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-outline-variant text-on-surface-variant text-xs font-semibold uppercase">
+                        <th class="pb-3">ID</th>
+                        <th class="pb-3">Code interne</th>
+                        <th class="pb-3">Nom public</th>
+                        <th class="pb-3">Action</th>
                     </tr>
-                <?php endforeach; ?>
-            <?php else: ?>
-                <tr>
-                    <td colspan="4" style="text-align: center;">Aucun type d'opération configuré.</td>
-                </tr>
-            <?php endif; ?>
-        </tbody>
-    </table>
+                </thead>
+                <tbody class="divide-y divide-outline-variant/50 text-sm">
+                    <?php if (!empty($types)): ?>
+                        <?php foreach ($types as $t): ?>
+                            <tr>
+                                <td class="py-4">#<?= $t['id'] ?></td>
+                                <td class="py-4 font-mono text-primary"><?= esc($t['code']) ?></td>
+                                <td class="py-4 text-secondary"><?= esc($t['nom']) ?></td>
+                                <td class="py-4">
+                                    <a href="<?= base_url('operator/types/delete/'.$t['id']) ?>" class="px-3 py-2 rounded-lg bg-red-600 text-white text-sm font-semibold" onclick="return confirm('Supprimer ce type d\'opération ?')">Supprimer</a>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <tr>
+                            <td colspan="4" class="py-6 text-center text-on-surface-variant">Aucun type d'opération configuré.</td>
+                        </tr>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+    </section>
 </div>
-
-</body>
-</html>
+<?= $this->endSection() ?>

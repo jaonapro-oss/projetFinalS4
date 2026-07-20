@@ -1,93 +1,64 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Gestion des Préfixes Opérateur</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f9f9f9; }
-        .container { max-width: 800px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        h1, h2 { color: #333; }
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
-        th { background-color: #f2f2f2; }
-        .btn { padding: 6px 12px; text-decoration: none; border-radius: 4px; color: white; cursor: pointer; border: none;}
-        .btn-success { background-color: #28a745; }
-        .btn-danger { background-color: #dc3545; }
-        .btn-secondary { background-color: #6c757d; }
-        .alert { padding: 10px; margin-bottom: 15px; border-radius: 4px; }
-        .alert-success { background-color: #d4edda; color: #155724; }
-        .alert-danger { background-color: #f8d7da; color: #721c24; }
-        .form-group { margin-bottom: 15px; }
-        input[type="text"] { padding: 8px; width: 200px; border: 1px solid #ccc; border-radius: 4px; }
-    </style>
-</head>
-<body>
+<?= $this->extend('layout/operator') ?>
 
-<div class="container">
-    <h1>Configuration Opérateur</h1>
-    <hr>
+<?= $this->section('title') ?>Gestion des préfixes<?= $this->endSection() ?>
 
-    <!-- Messages Flash -->
-    <?php if (session()->getFlashdata('success')): ?>
-        <div class="alert alert-success"><?= session()->getFlashdata('success') ?></div>
-    <?php endif; ?>
+<?= $this->section('content') ?>
+<div class="space-y-6">
+    <section class="bg-surface rounded-2xl shadow-sm border border-outline-variant/30 p-6">
+        <h3 class="text-lg font-bold text-secondary mb-4">Ajouter un préfixe</h3>
+        <form action="<?= base_url('operator/prefixes/store') ?>" method="post" class="flex flex-col sm:flex-row gap-3">
+            <?= csrf_field() ?>
+            <input type="text" name="prefixe" placeholder="Ex: 033" maxlength="3" value="<?= old('prefixe') ?>" class="w-full sm:w-48 rounded-xl border border-outline-variant px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary/20" required>
+            <button type="submit" class="px-4 py-3 rounded-xl bg-primary text-white font-semibold">Enregistrer</button>
+        </form>
+    </section>
 
-    <?php if (session()->getFlashdata('errors')): ?>
-        <div class="alert alert-danger">
-            <?php foreach (session()->getFlashdata('errors') as $error): ?>
-                <p style="margin: 0;"><?= esc($error) ?></p>
-            <?php endforeach; ?>
+    <section class="bg-surface rounded-2xl shadow-sm border border-outline-variant/30 p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold text-secondary">Préfixes valides</h3>
+            <span class="text-sm text-on-surface-variant"><?= !empty($prefixes) ? count($prefixes) : 0 ?> éléments</span>
         </div>
-    <?php endif; ?>
-
-    <h2>Ajouter un préfixe</h2>
-    <form action="<?= base_url('operator/prefixes/store') ?>" method="post">
-        <?= csrf_field() ?>
-        <div class="form-group">
-            <input type="text" name="prefixe" placeholder="Ex: 033" maxlength="3" value="<?= old('prefixe') ?>">
-            <button type="submit" class="btn btn-success">Enregistrer</button>
-        </div>
-    </form>
-
-    <h2>Préfixes Valides</h2>
-    <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Préfixe</th>
-                <th>Statut</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php if (!empty($prefixes)): ?>
-                <?php foreach ($prefixes as $p): ?>
-                    <tr>
-                        <td><?= $p['id'] ?></td>
-                        <td><strong><?= esc($p['prefixe']) ?></strong></td>
-                        <td>
-                            <span style="color: <?= $p['actif'] ? 'green' : 'red' ?>">
-                                <?= $p['actif'] ? 'Actif' : 'Inactif' ?>
-                            </span>
-                        </td>
-                        <td>
-                            <a href="<?= base_url('operator/prefixes/toggle/'.$p['id']) ?>" class="btn btn-secondary">
-                                <?= $p['actif'] ? 'Désactiver' : 'Activer' ?>
-                            </a>
-                            <a href="<?= base_url('operator/prefixes/delete/'.$p['id']) ?>" class="btn btn-danger" onclick="return confirm('Supprimer ce préfixe ?')">
-                                Supprimer
-                            </a>
-                        </td>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-outline-variant text-on-surface-variant text-xs font-semibold uppercase">
+                        <th class="pb-3">ID</th>
+                        <th class="pb-3">Préfixe</th>
+                        <th class="pb-3">Statut</th>
+                        <th class="pb-3">Actions</th>
                     </tr>
-                <?php endforeach; ?>
-            <?php else: ?>
-                <tr>
-                    <td colspan="4" style="text-align: center;">Aucun préfixe configuré.</td>
-                </tr>
-            <?php endif; ?>
-        </tbody>
-    </table>
+                </thead>
+                <tbody class="divide-y divide-outline-variant/50 text-sm">
+                    <?php if (!empty($prefixes)): ?>
+                        <?php foreach ($prefixes as $p): ?>
+                            <tr>
+                                <td class="py-4">#<?= $p['id'] ?></td>
+                                <td class="py-4 font-semibold text-secondary"><?= esc($p['prefixe']) ?></td>
+                                <td class="py-4">
+                                    <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-bold <?= $p['actif'] ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' ?>">
+                                        <?= $p['actif'] ? 'Actif' : 'Inactif' ?>
+                                    </span>
+                                </td>
+                                <td class="py-4">
+                                    <div class="flex gap-2">
+                                        <a href="<?= base_url('operator/prefixes/toggle/'.$p['id']) ?>" class="px-3 py-2 rounded-lg bg-secondary text-white text-sm font-semibold">
+                                            <?= $p['actif'] ? 'Désactiver' : 'Activer' ?>
+                                        </a>
+                                        <a href="<?= base_url('operator/prefixes/delete/'.$p['id']) ?>" class="px-3 py-2 rounded-lg bg-red-600 text-white text-sm font-semibold" onclick="return confirm('Supprimer ce préfixe ?')">
+                                            Supprimer
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <tr>
+                            <td colspan="4" class="py-6 text-center text-on-surface-variant">Aucun préfixe configuré.</td>
+                        </tr>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+    </section>
 </div>
-
-</body>
-</html>
+<?= $this->endSection() ?>
