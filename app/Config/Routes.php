@@ -3,27 +3,58 @@
 use CodeIgniter\Router\RouteCollection;
 
 /** @var RouteCollection $routes */
-$routes->get('/login', 'AuthController::index');
-$routes->get('/logout', 'AuthController::logout');
-$routes->post('/login', 'AuthController::check');
 
-$routes->get('/', 'PublicController::index');
-
-
-
-$routes->group(
-    '',
-    ['filter' => 'auth'],
-    function ($routes) {
-        $routes->get('/home', 'HomeController::index');
-    }
-);
+$routes->group('operator/prefixes', function ($routes) {
+    $routes->get('/', 'PrefixeController::index');
+    $routes->post('store', 'PrefixeController::store');
+    $routes->get('toggle/(:num)', 'PrefixeController::toggle/$1');
+    $routes->get('delete/(:num)', 'PrefixeController::delete/$1');
+});
 
 
-$routes->group(
-    'admin',
-    ['filter' => 'role:admin'],
-    function ($routes) {
-        $routes->get('home', 'AdminHomeController::index');
-    }
-);
+$routes->group('operator/baremes', function ($routes) {
+    $routes->get('/', 'BaremeController::index');
+    $routes->post('store', 'BaremeController::store');
+    $routes->get('delete/(:num)', 'BaremeController::delete/$1');
+});
+
+$routes->group('operator/types', function ($routes) {
+    $routes->get('/', 'TypeOperationController::index');
+    $routes->post('store', 'TypeOperationController::store');
+    $routes->get('delete/(:num)', 'TypeOperationController::delete/$1');
+});
+
+
+$routes->get('operator/gains', 'GainController::index');
+
+$routes->get('operator/clients-situation', 'SituationClientController::index');
+
+$routes->get('client/login', 'AuthController::index');
+$routes->post('client/login/process', 'AuthController::login');
+$routes->get('client/logout', 'AuthController::logout');
+
+
+
+
+
+$routes->group('client', function ($routes) {
+
+    $routes->get('dashboard', 'ClientDashboardController::index');
+
+
+    $routes->get('depot', 'Client\DepotController::index');
+    $routes->post('depot/store', 'Client\DepotController::store');
+
+
+
+    $routes->get('retrait', 'Client\RetraitController::index');
+    $routes->post('retrait/store', 'Client\RetraitController::store');
+
+
+
+    $routes->get('transfert', 'Client\TransfertController::index');
+    $routes->post('transfert/store', 'Client\TransfertController::store');
+
+
+    $routes->get('historique', 'Client\HistoriqueController::index');
+});
