@@ -1,0 +1,90 @@
+<?php
+
+namespace App\Controllers\Client;
+
+use App\Controllers\BaseController;
+use App\Models\ClientModel;
+use App\Models\TransactionModel;
+use App\Models\BaremeFraisModel;
+
+class RetraitController extends BaseController
+{
+    protected $clientModel;
+    protected $transactionModel;
+
+    public function __construct()
+    {
+        $this->clientModel = new ClientModel();
+        $this->transactionModel = new TransactionModel();
+    }
+
+    // Affiche le formulaire de retrait
+    public function index()
+    {
+        if (!session()->has('client_id')) {
+            return redirect()->to('/client/login');
+        }
+
+        return view('client/operations/retrait');
+    }
+    public function store()
+    {
+        if (!session()->has('client_id')) {
+            return redirect()->to('/client/login');
+        }
+
+        $clientId = session()->get('client_id');
+        $montantBrut = (float) $this->request->getPost('montant');
+
+        if ($montantBrut <= 0) {
+            return redirect()->back()->withInput()->with('error', 'Veuillez saisir un montant valide.');
+        }
+
+        // 1. Types d'opération et barèmes
+        $db = \Config\Database::connect();
+        $typeOp = $db->table('types_operation')->where('code', 'RETRAIT')->get()->getRowArray();
+
+        if (!$typeOp) {
+            return redirect()->back()->with('error', "Configuration manquante.");
+        }
+
+        // 2. Calcul des frais dynamiques
+        $baremeModel = new BaremeFraisModel();
+        $frais = $baremeModel->calculerFrais($typeOp['id'], $montantBrut);
+
+        // Total à débiter du compte : Le montant demandé + les frais de retrait
+        $totalADebiter = $montantBrut + $frais;
+
+        // 3. Vérification du solde du client
+        $clientModel = new ClientModel();
+        $client = $clientModel->find($clientId);
+        $soldeActuel = (float) $client['solde_actuel'];
+
+        if ($soldeActuel < $totalADebiter) {
+            return redirect()->back()->withInput()->with('error', "Solde insuffisant. Pour retirer " . number_format($montantBrut, 2, ',', ' ') . " Ar, il vous faut un total de " . number_format($totalADebiter, 2, ',', ' ') . " Ar (dont " . number_format($frais, 2, ',', ' ') . " Ar de frais).");
+        }
+
+        // 4. Traitement SQL sécurisé
+        $db->transStart();
+
+        $clientModel->update($clientId, [
+            'solde_actuel' => $soldeActuel - $totalADebiter
+        ]);
+
+        $transactionModel = new TransactionModel();
+        $transactionModel->insert([
+            'reference' => 'RET' . strtoupper(uniqid()),
+            'client_source_id' => $clientId,
+            'client_destination_id' => null,
+            'type_operation_id' => $typeOp['id'],
+            'montant_brut' => $totalADebiter, // Ce qui sort du compte
+            'montant_frais' => $frais,         // Les frais retenus
+            'montant_net' => $montantBrut,   // Ce que le client reçoit en main
+            'statut' => 'succes'
+        ]);
+
+        $db->transComplete();
+
+        return redirect()->to('/client/dashboard')->with('success', "Retrait de " . number_format($montantBrut, 2, ',', ' ') . " Ar réussi. Frais appliqués : " . number_format($frais, 2, ',', ' ') . " Ar.");
+    }
+}

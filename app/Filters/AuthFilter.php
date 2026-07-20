@@ -9,8 +9,8 @@ class AuthFilter implements FilterInterface
     {
         $session = session();
         // Si pas connecté → redirection login
-        if (!$session->get('isLoggedIn')) {
-            return redirect()->to('/login')->with('erreur', 'Connectez-vous pour accéder à cette page');
+        if (!$session->get('client_id')) {
+            return redirect()->to('client/login')->with('erreur', 'Connectez-vous pour accéder à cette page');
         }
     }
     public function after(RequestInterface $request, ResponseInterface $response, $arguments = null)
