@@ -94,7 +94,7 @@ class TransfertController extends BaseController
                 $partNotreCommission = $fraisRetrait + $fraisTransfert;
 
                 $totalADebiter = $montantSaisi + $fraisRetrait + $fraisTransfert;
-                $montantNetRecu = $montantSaisi;
+                $montantNetRecu = $montantSaisi + $fraisRetrait ;
             } else {
                 // Utilisation du barème du TRANSFERT
                 $fraisTransfert = $baremeModel->calculerFraisV2($typeTransfert['id'], $montantSaisi);
@@ -164,7 +164,7 @@ class TransfertController extends BaseController
         // Message de retour
         if ($isInterne) {
             $msg = $fraisRetraitInclus
-                ? "Transfert effectué. Le destinataire recevra " . number_format($montantNetRecu, 2, ',', ' ') . " Ar (Frais de retrait de " . number_format($montantFraisTotaux, 2, ',', ' ') . " Ar déjà déduits)."
+                ? "Transfert effectué. Le destinataire recevra " . number_format($montantNetRecu, 2, ',', ' ') . " Ar (Frais de transfert et frais de retrait de " . number_format($montantFraisTotaux, 2, ',', ' ') . " Ar déjà déduits)."
                 : "Transfert effectué. " . number_format($montantNetRecu, 2, ',', ' ') . " Ar envoyés. Total débité : " . number_format($totalADebiter, 2, ',', ' ') . " Ar.";
         } else {
             $msg = "Transfert inter-réseau vers " . esc($operateur['nom']) . " finalisé avec succès.";
@@ -269,7 +269,7 @@ class TransfertController extends BaseController
                     $montantFraisTotaux = $fraisRetrait + $fraisTransfert;
                     $partNotreCommission = $fraisRetrait + $fraisTransfert;
                     $totalADebiterLigne = $montantParNumero + $fraisRetrait + $fraisTransfert;
-                    $montantNetRecu = $montantParNumero ;
+                    $montantNetRecu = $montantParNumero + $fraisRetrait ;
                 } else {
                     $fraisTransfert = $baremeModel->calculerFraisV2($typeTransfert['id'], $montantParNumero);
                     $montantFraisTotaux = $fraisTransfert;
