@@ -2,30 +2,42 @@
 
 namespace App\Controllers;
 
-use App\Models\PrefixeModel;
 use App\Models\ClientModel;
+use App\Models\TransactionModel;
 
 class ClientDashboardController extends BaseController
 {
-
     protected $clientModel;
+    protected $transactionModel;
 
     public function __construct()
     {
-        $this->clientModel  = new ClientModel();
+        $this->clientModel      = new ClientModel();
+        $this->transactionModel = new TransactionModel();
     }
 
-    // Affiche la page de connexion
     public function index()
     {
+        $clientId = session()->get('client_id');
 
-        $client = $this->clientModel->find(session()->get('client_id'));
-    
-    
+        if (empty($clientId)) {
+            return redirect()->to('client/login');
+        }
+
+        $client = $this->clientModel->find($clientId);
+
+        if (!$client) {
+            return redirect()->to('client/login');
+        }
+
+        $transactions = $this->transactionModel
+            ->getHistoriqueClient((int) $client['id']);
+
+        $transactions = array_slice($transactions, 0, 5);
+
         return view('client/dashboard', [
-            'solde_actuel' => $client['solde_actuel']
+            'solde_actuel' => (float) ($client['solde_actuel'] ?? 0),
+            'transactions' => $transactions,
         ]);
     }
-
-
 }

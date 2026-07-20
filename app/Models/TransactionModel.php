@@ -27,7 +27,7 @@ class TransactionModel extends Model
      */
     public function getHistoriqueClient($clientId)
     {
-        return $this->select('transactions.*, types_operation.nom as type_nom')
+        return $this->select('transactions.*, types_operation.code as type_nom')
                     ->join('types_operation', 'types_operation.id = transactions.type_operation_id')
                     ->groupStart()
                         ->where('client_source_id', $clientId)

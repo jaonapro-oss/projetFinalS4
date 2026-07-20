@@ -14,7 +14,7 @@ class GainController extends BaseController
         // Uniquement pour SUCCESS, on ignore les transactions échouées (FAILED)
         $gainsParType = $transactionModel->select('types_operation.nom as type_nom, types_operation.code as type_code, SUM(transactions.montant_frais) as total_gains')
                                          ->join('types_operation', 'types_operation.id = transactions.type_operation_id')
-                                         ->where('transactions.statut', 'SUCCESS')
+                                         ->where('transactions.statut', 'succes')
                                          ->groupBy('transactions.type_operation_id')
                                          ->findAll();
 
@@ -27,6 +27,7 @@ class GainController extends BaseController
 
         // Remplissage du tableau de situation
         foreach ($gainsParType as $row) {
+            
             if (isset($situation[$row['type_code']])) {
                 $situation[$row['type_code']] = (float)$row['total_gains'];
             }

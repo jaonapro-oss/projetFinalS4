@@ -21,7 +21,7 @@ class AuthController extends BaseController
     {
         // Si le client est déjà connecté, on le redirige directement vers son tableau de bord
         if (session()->has('client_id')) {
-            return redirect()->to('/client/dashboard');
+            return redirect()->to('/client/logout');
         }
         return view('client/auth/login');
     }

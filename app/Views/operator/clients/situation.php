@@ -1,78 +1,56 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Situation des Comptes Clients</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f9f9f9; }
-        .container { max-width: 900px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        h1 { color: #333; }
-        .grid-stats { display: flex; gap: 20px; margin-top: 20px; margin-bottom: 30px; }
-        .card { flex: 1; padding: 20px; border-radius: 8px; color: white; text-align: center; }
-        .card-users { background-color: #34495e; }
-        .card-money { background-color: #2c3e50; }
-        .card-average { background-color: #7f8c8d; }
-        .card h3 { margin: 0 0 10px 0; font-size: 1.1em; opacity: 0.9; }
-        .card .valeur { font-size: 1.8em; font-weight: bold; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
-        th { background-color: #f2f2f2; }
-    </style>
-</head>
-<body>
+<?= $this->extend('layout/operator') ?>
 
-<div class="container">
-    <h1>Situation des Comptes Clients</h1>
-    <hr>
+<?= $this->section('title') ?>Situation des comptes clients<?= $this->endSection() ?>
 
-    <!-- Cartes statistiques globales -->
-    <div class="grid-stats">
-        <div class="card card-users">
-            <h3>Comptes Actifs</h3>
-            <div class="valeur"><?= $totalClients ?></div>
-        </div>
-        <div class="card card-money">
-            <h3>Masse Monétaire Totale</h3>
-            <div class="valeur"><?= number_format($masseMonetaire, 2, ',', ' ') ?> Ar</div>
-        </div>
-        <div class="card card-average">
-            <h3>Solde Moyen</h3>
-            <div class="valeur"><?= number_format($soldeMoyen, 2, ',', ' ') ?> Ar</div>
-        </div>
+<?= $this->section('content') ?>
+<div class="grid gap-6 xl:grid-cols-3">
+    <div class="rounded-2xl bg-slate-700 p-6 text-white shadow-sm">
+        <p class="text-sm opacity-80">Comptes actifs</p>
+        <h3 class="mt-2 text-2xl font-bold"><?= $totalClients ?></h3>
     </div>
-
-    <h2>Liste détaillée des comptes</h2>
-    <table>
-        <thead>
-            <tr>
-                <th>ID Client</th>
-                <th>Numéro de Téléphone</th>
-                <th>Solde Actuel</th>
-                <th>Date d'inscription (Automatique)</th>
-                <th>Dernière activité</th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php if (!empty($clients)): ?>
-                <?php foreach ($clients as $c): ?>
-                    <tr>
-                        <td>#<?= $c['id'] ?></td>
-                        <td><strong><?= esc($c['numero_telephone']) ?></strong></td>
-                        <td style="font-weight: bold; color: <?= $c['solde_actuel'] > 0 ? '#27ae60' : '#333' ?>;">
-                            <?= number_format($c['solde_actuel'], 2, ',', ' ') ?> Ar
-                        </td>
-                        <td><?= $c['cree_le'] ? date('d/m/Y H:i', strtotime($c['cree_le'])) : '---' ?></td>
-                        <td><?= $c['modifie_le'] ? date('d/m/Y H:i', strtotime($c['modifie_le'])) : '---' ?></td>
-                    </tr>
-                <?php endforeach; ?>
-            <?php else: ?>
-                <tr>
-                    <td colspan="5" style="text-align: center;">Aucun client n'est encore enregistré dans le système.</td>
-                </tr>
-            <?php endif; ?>
-        </tbody>
-    </table>
+    <div class="rounded-2xl bg-primary p-6 text-white shadow-sm">
+        <p class="text-sm opacity-80">Masse monétaire totale</p>
+        <h3 class="mt-2 text-2xl font-bold"><?= number_format($masseMonetaire, 2, ',', ' ') ?> Ar</h3>
+    </div>
+    <div class="rounded-2xl bg-emerald-600 p-6 text-white shadow-sm">
+        <p class="text-sm opacity-80">Solde moyen</p>
+        <h3 class="mt-2 text-2xl font-bold"><?= number_format($soldeMoyen, 2, ',', ' ') ?> Ar</h3>
+    </div>
 </div>
 
-</body>
-</html>
+<section class="bg-surface rounded-2xl shadow-sm border border-outline-variant/30 p-6">
+    <h3 class="text-lg font-bold text-secondary mb-4">Liste détaillée des comptes</h3>
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="border-b border-outline-variant text-on-surface-variant text-xs font-semibold uppercase">
+                    <th class="pb-3">ID client</th>
+                    <th class="pb-3">Numéro de téléphone</th>
+                    <th class="pb-3">Solde actuel</th>
+                    <th class="pb-3">Date d'inscription</th>
+                    <th class="pb-3">Dernière activité</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-outline-variant/50 text-sm">
+                <?php if (!empty($clients)): ?>
+                    <?php foreach ($clients as $c): ?>
+                        <tr>
+                            <td class="py-4">#<?= $c['id'] ?></td>
+                            <td class="py-4 font-semibold text-secondary"><?= esc($c['numero_telephone']) ?></td>
+                            <td class="py-4 font-semibold <?= $c['solde_actuel'] > 0 ? 'text-emerald-600' : 'text-secondary' ?>">
+                                <?= number_format($c['solde_actuel'], 2, ',', ' ') ?> Ar
+                            </td>
+                            <td class="py-4"><?= $c['cree_le'] ? date('d/m/Y H:i', strtotime($c['cree_le'])) : '---' ?></td>
+                            <td class="py-4"><?= $c['modifie_le'] ? date('d/m/Y H:i', strtotime($c['modifie_le'])) : '---' ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <tr>
+                        <td colspan="5" class="py-6 text-center text-on-surface-variant">Aucun client n'est encore enregistré dans le système.</td>
+                    </tr>
+                <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+</section>
+<?= $this->endSection() ?>
