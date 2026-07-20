@@ -17,7 +17,7 @@
             </div>
             
             <p class="text-sm text-on-surface-variant leading-relaxed mb-8">
-                Envoyez des fonds instantanément à un autre utilisateur du réseau. Le numéro de téléphone cible doit être valide et déjà enregistré.
+                Envoyez des fonds instantanément à un autre utilisateur du réseau ou vers un opérateur mobile money externe tiers compatible.
             </p>
 
             <form action="<?= base_url('client/transfert/store') ?>" method="post" class="space-y-6">
@@ -62,6 +62,22 @@
                     </div>
                 </div>
 
+                <!-- OPTION : Envoyer avec frais de retrait inclus (Uniquement pour le même opérateur) -->
+                <div id="wrapper_frais_inclus" class="flex items-start gap-3 bg-surface-container-low p-4 rounded-xl border border-outline-variant/50 transition-all duration-200">
+                    <div class="flex items-center h-5">
+                        <input type="checkbox" 
+                               name="frais_retrait_inclus" 
+                               id="frais_retrait_inclus" 
+                               value="1" 
+                               <?= old('frais_retrait_inclus') === '1' ? 'checked' : '' ?> 
+                               class="w-4 h-4 text-primary rounded border-outline-variant focus:ring-primary">
+                    </div>
+                    <label for="frais_retrait_inclus" class="text-sm font-medium text-secondary cursor-pointer select-none leading-tight">
+                        Déduire les frais de retrait du montant envoyé 
+                        <span class="block text-xs text-on-surface-variant/70 mt-0.5 font-normal">Le destinataire prend en charge les frais calculés selon le barème de retrait.</span>
+                    </label>
+                </div>
+
                 <!-- Bouton d'action principal -->
                 <button type="submit" 
                         class="w-full flex items-center justify-center gap-2 py-4 bg-primary hover:opacity-90 text-white font-bold text-sm rounded-xl transition-all duration-150 active:scale-[0.98] shadow-md shadow-primary/10 hover:shadow-primary/20">
@@ -72,4 +88,54 @@
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const inputNumero = document.getElementById('numero_destination');
+    const wrapperFrais = document.getElementById('wrapper_frais_inclus');
+    const checkboxFrais = document.getElementById('frais_retrait_inclus');
+
+    // Tableau qui sera alimenté par l'API
+    let prefixesInternes = [];
+
+    // Chargement dynamique des préfixes depuis l'API
+    fetch('<?= base_url('api/prefixes-internes') ?>')
+        .then(response => response.json())
+        .then(data => {
+            prefixesInternes = data;
+            // Une fois chargé, on applique la règle au cas où le champ est pré-rempli
+            gererAffichageOptionFrais();
+        })
+        .catch(error => console.error('Erreur lors du chargement des préfixes:', error));
+
+    function gererAffichageOptionFrais() {
+        const valeur = inputNumero.value.trim();
+        
+        // Si le numéro fait au moins 3 caractères, on vérifie son préfixe
+        if (valeur.length >= 3) {
+            const extrait = valeur.substring(0, 3);
+            
+            if (prefixesInternes.includes(extrait)) {
+                // Même opérateur -> On affiche l'option
+                wrapperFrais.style.opacity = '1';
+                wrapperFrais.style.pointerEvents = 'auto';
+                checkboxFrais.disabled = false;
+            } else {
+                // Autre opérateur -> Envoi hors réseau, option impossible
+                wrapperFrais.style.opacity = '0.4';
+                wrapperFrais.style.pointerEvents = 'none';
+                checkboxFrais.checked = false;
+                checkboxFrais.disabled = true;
+            }
+        } else {
+            // Par défaut si vide ou incomplet
+            wrapperFrais.style.opacity = '1';
+            wrapperFrais.style.pointerEvents = 'auto';
+            checkboxFrais.disabled = false;
+        }
+    }
+
+    inputNumero.addEventListener('input', gererAffichageOptionFrais);
+});
+</script>
 <?= $this->endSection() ?>

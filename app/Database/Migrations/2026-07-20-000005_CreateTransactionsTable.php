@@ -29,7 +29,7 @@ class CreateTransactionsTable extends Migration
                 'type'       => 'INT',
                 'constraint' => 11,
                 'unsigned'   => true,
-                'null'       => true, // Nul pour les Dépôts et Retraits simples
+                'null'       => true,
             ],
             'type_operation_id' => [
                 'type'       => 'INT',
@@ -49,6 +49,32 @@ class CreateTransactionsTable extends Migration
                 'type'       => 'DECIMAL',
                 'constraint' => '12,2',
             ],
+            // NOUVEAUTÉS VERSION 2
+            'frais_retrait_inclus' => [
+                'type'       => 'BOOLEAN',
+                'default'    => false,
+            ],
+            'part_notre_commission' => [
+                'type'       => 'DECIMAL',
+                'constraint' => '10,2',
+                'default'    => 0.00,
+            ],
+            'part_operateur_tiers' => [
+                'type'       => 'DECIMAL',
+                'constraint' => '10,2',
+                'default'    => 0.00,
+            ],
+            'operateur_dest_id' => [
+                'type'       => 'INT',
+                'constraint' => 11,
+                'unsigned'   => true,
+                'null'       => true,
+            ],
+            'code_groupe' => [
+                'type'       => 'VARCHAR',
+                'constraint' => '50',
+                'null'       => true, // Ajouté pour l'envoi multiple
+            ],
             'statut' => [
                 'type'       => 'VARCHAR',
                 'constraint' => '20',
@@ -59,10 +85,12 @@ class CreateTransactionsTable extends Migration
                 'null' => true,
             ],
         ]);
+        
         $this->forge->addKey('id', true);
         $this->forge->addForeignKey('client_source_id', 'clients', 'id', 'CASCADE', 'RESTRICT');
         $this->forge->addForeignKey('client_destination_id', 'clients', 'id', 'CASCADE', 'RESTRICT');
         $this->forge->addForeignKey('type_operation_id', 'types_operation', 'id', 'CASCADE', 'RESTRICT');
+        $this->forge->addForeignKey('operateur_dest_id', 'operateurs', 'id', 'CASCADE', 'SET NULL');
         
         $this->forge->createTable('transactions');
     }

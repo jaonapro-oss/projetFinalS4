@@ -3,20 +3,27 @@
 namespace App\Controllers;
 
 use App\Models\PrefixeModel;
+use App\Models\OperateurModel; 
 
 class PrefixeController extends BaseController
 {
     protected $prefixeModel;
+    protected $operateurModel;
 
     public function __construct()
     {
         $this->prefixeModel = new PrefixeModel();
+        $this->operateurModel = new OperateurModel(); // Initialisation[cite: 36]
     }
 
     // Liste des préfixes
     public function index()
     {
-        $data['prefixes'] = $this->prefixeModel->findAll();
+        // Utilisation de la jointure pour afficher le nom de l'opérateur
+        $data['prefixes']   = $this->prefixeModel->obtenirToutAvecOperateur();
+        // Récupération des opérateurs pour le formulaire d'ajout
+        $data['operateurs'] = $this->operateurModel->findAll(); 
+
         return view('operator/prefixes/index', $data);
     }
 
@@ -27,9 +34,16 @@ class PrefixeController extends BaseController
             'prefixe' => [
                 'rules'  => 'required|exact_length[3]|is_unique[prefixes.prefixe]',
                 'errors' => [
-                    'required'    => 'Le préfixe est obligatoire.',
-                    'exact_length'=> 'Le préfixe doit comporter exactement 3 chiffres.',
-                    'is_unique'   => 'Ce préfixe existe déjà.'
+                    'required'     => 'Le préfixe est obligatoire.',
+                    'exact_length' => 'Le préfixe doit comporter exactement 3 chiffres.',
+                    'is_unique'    => 'Ce préfixe existe déjà.'
+                ]
+            ],
+            'operateur_id' => [
+                'rules'  => 'required|is_not_unique[operateurs.id]',
+                'errors' => [
+                    'required'       => 'Veuillez associer un opérateur à ce préfixe.',
+                    'is_not_unique'  => 'L\'opérateur sélectionné est invalide.'
                 ]
             ]
         ]);
@@ -39,14 +53,15 @@ class PrefixeController extends BaseController
         }
 
         $this->prefixeModel->insert([
-            'prefixe' => $this->request->getPost('prefixe'),
-            'actif'   => true
+            'prefixe'      => $this->request->getPost('prefixe'),
+            'operateur_id' => $this->request->getPost('operateur_id'), // Liaison dynamique de l'opérateur
+            'actif'        => true
         ]);
 
-        return redirect()->to('/operator/prefixes')->with('success', 'Préfixe ajouté avec succès.');
+        return redirect()->to('/operator/prefixes')->with('success', 'Préfixe enregistré avec succès.');
     }
 
-    // Basculer le statut Actif / Inactif
+    // Basculer le statut Actif / Inactif[cite: 38]
     public function toggle($id)
     {
         $prefixe = $this->prefixeModel->find($id);
@@ -58,7 +73,7 @@ class PrefixeController extends BaseController
         return redirect()->to('/operator/prefixes')->with('success', 'Statut du préfixe mis à jour.');
     }
 
-    // Supprimer un préfixe
+    // Supprimer un préfixe[cite: 38]
     public function delete($id)
     {
         $this->prefixeModel->delete($id);
