@@ -58,3 +58,61 @@ Voici la répartition des tâches organisée en binôme pour le développement d
 - [x ] **Interface Retrait :** Créer la vue `app/Views/client/operations/retrait.php` 
 - [x ] **Interface Transfert :** Créer la vue `app/Views/client/operations/transfert.php` (Numéro destinataire + Montant).
 - [x ] **Vue Historique Client :** Intégrer la table d'historique dans `app/Views/client/operations/historique.php` (avec les badges de flux prévus).
+
+
+
+
+
+
+
+
+#  Feuille de Route V2 
+
+
+##  Phase 1 : Base de Données & Modèles
+
+###  Fitahiana (Backend & Data)
+- [x ] **Nouvelles Migrations SQL :**
+  - Créer `CreateOperateursTable.php` (Gestion des partenaires tiers).
+  - Modifier `CreatePrefixesTable.php` (Ajout de `operateur_id`).
+  - Modifier `CreateTransactionsTable.php` (frais_retrait_inclus , part_notre_commission, part_operateur_tiers , operateur_dest_id, code_groupe pour transaction multiple ).
+- [x ] **Seeder Global :** Mettre à jour `MobileMoneySeeder.php` avec les opérateurs et préfixes initiaux.
+- [x ] **Modèles  V2 :**
+  - Créer `OperateurModel.php`.
+  - Modifier `PrefixeModel.php`, `BaremeFraisModel.php` et `TransactionModel.php`.
+
+###  Jaona (Routes & Architecture V2)
+- [x ] **Mise à jour des Routes (`Config/Routes.php`) :** Déclaration des routes opérateur, de la situation et de l'API préfixes.
+- [x ] **Mise à jour du Layout Opérateur (`views/layout/operator.php`) :** Ajout des nouveaux accès dans la barre latérale.
+
+
+
+##  Phase 2 : Espace Opérateur (Configuration & Gains)
+
+###  Jaona (Logique Métier Opérateur)
+- [x ] **CRUD Préfixes V2 :** Gestion de l'association préfixe <-> opérateur dans `PrefixeController.php`.
+- [x ] **Contrôleur Opérateurs :** Gestion des taux de commission dans `OperateurController.php`.
+- [x ] **Situation des Gains V2 :** Séparation des bénéfices internes et externes dans `GainController.php`.
+- [x ] **Situation Inter-Opérateurs :** Calcul des balances de compensation financière entre réseaux.
+
+###  Fitahiana (Interfaces d'Administration V2)
+- [x ] **Vue Préfixes V2 (`views/operator/prefixes/index.php`) :** Intégration du sélecteur d'opérateur.
+- [x ] **Vue Gestion Opérateurs (`views/operator/operateurs/index.php`) :** Interface des grilles de commissions partenaires.
+- [x ] **Vue Gains V2 (`views/operator/gains/index.php`) :** Affichage de la ventilation des gains.
+- [x ] **Vue Situation Opérateurs (`views/operator/gains/situation_operateurs.php`) :** Tableau des montants dus/à recevoir.
+
+
+
+##  Phase 3 : Espace Client (Moteur de Transfert V2)
+
+###  Jaona (Filtres & Logique des Transactions)
+- [x ] **Sécurisation Auth (`AuthController.php`) :** Restriction d'accès aux numéros externes.
+- [x ] **API Préfixes Internes :** Création de la méthode `getPrefixesInternes()`.
+- [x ] **Moteur de Transfert V2 (`TransfertController.php`) :** Détection automatique du type de réseau, calcul des frais interop et gestion des frais de retrait inclus.
+-  [x ] **Moteur de Transfert Multiple  (`TransfertController.php`) :** logique metier dans storeMultiple()
+-  
+-  .
+### Fitahiana (Formulaires Dynamiques & UI Client)
+- [x ] **Formulaire de Transfert V2 (`views/client/operations/transfert.php`) :** Appel API, détection visuelle réseau interne/externe et option "frais inclus".
+- [x ]  **Formulaire de Transfert Multiple (`views/client/operations/transfert_multiple.php`) :** Appel API, détection visuelle réseau interne/externe et option "frais inclus", js pour gestion plusieurs numeros.
+- [x ] **Menu de Navigation Client :** Ajout du bouton et de l'accès pour le transfert multiple.

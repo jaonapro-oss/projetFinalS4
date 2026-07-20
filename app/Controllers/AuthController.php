@@ -19,14 +19,14 @@ class AuthController extends BaseController
     // Affiche la page de connexion
     public function index()
     {
-        // Si le client est déjà connecté, on le redirige directement vers son tableau de bord
+        // Correction de la redirection : si déjà connecté, on l'envoie sur le dashboard, pas le logout
         if (session()->has('client_id')) {
-            return redirect()->to('/client/logout');
+            return redirect()->to('/client/dashboard');
         }
         return view('client/auth/login');
     }
 
-    // Traitement du login automatique
+    // Traitement du login avec restriction opérateur interne
     public function login()
     {
         $numero = trim($this->request->getPost('numero_telephone'));
@@ -36,21 +36,23 @@ class AuthController extends BaseController
             return redirect()->back()->withInput()->with('error', 'Veuillez entrer un numéro de téléphone valide.');
         }
 
-        // --- ALGORITHME DE VÉRIFICATION DU PRÉFIXE ---
-        // On extrait les 3 premiers caractères du numéro renseigné
-        $extraitPrefixe = substr($numero, 0, 3);
+        // --- ALGORITHME DE VÉRIFICATION DE L'OPÉRATEUR ---
+      
+        $operateur = $this->prefixeModel->obtenirOperateurParNumero($numero);
 
-        // On cherche si ce préfixe existe et est configuré comme ACTIF par l'opérateur
-        $prefixeValide = $this->prefixeModel->where('prefixe', $extraitPrefixe)
-                                            ->where('actif', true)
-                                            ->first();
+        // 1. Si le préfixe n'est pas enregistré ou est inactif
+        if (!$operateur) {
+            return redirect()->back()->withInput()->with('error', "Ce numéro n'appartient pas à un opérateur mobile valide.");
+        }
 
-        if (!$prefixeValide) {
-            return redirect()->back()->withInput()->with('error', "Ce numéro n'appartient pas à un opérateur mobile money valide (ex: préfixes valides 033, 037).");
+        // 2. SÉCURITÉ : Si le numéro appartient à un opérateur tiers (ex: Orange/Airtel externe)
+        // On bloque la connexion car seuls les clients de l'opérateur interne peuvent se connecter
+        if ((int)$operateur['est_interne'] !== 1) {
+            return redirect()->back()->withInput()->with('error', "La connexion est réservée aux clients du réseau interne .");
         }
 
         // --- LOGIN OU INSCRIPTION AUTOMATIQUE À LA VOLÉE ---
-        // Cette méthode (créée précédemment dans notre ClientModel) cherche le numéro ou le crée s'il est inconnu
+        // Le numéro est valide et appartient bien à notre réseau interne
         $client = $this->clientModel->loginOuInscription($numero);
 
         // Sauvegarde des informations essentielles en Session
@@ -59,7 +61,7 @@ class AuthController extends BaseController
             'client_numero' => $client['numero_telephone']
         ]);
 
-        return redirect()->to('/client/dashboard')->with('success', 'Connexion automatique réussie !');
+        return redirect()->to('/client/dashboard')->with('success', 'Connexion réussie !');
     }
 
     // Déconnexion du client

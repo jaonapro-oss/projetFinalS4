@@ -59,7 +59,7 @@ class DepotController extends BaseController
 
         // 2. Interroger le barème pour calculer les frais de dépôt
         // Grâce au code de ton BaremeController, cela retournera 0.00
-        $frais = $this->baremeFraisModel->calculerFrais($typeOperationId, $montantBrut);
+        $frais = $this->baremeFraisModel->calculerFraisV2($typeOperationId, $montantBrut);
 
         // Règle métier du Dépôt : Le client donne une somme physique (Montant Brut).
         // Le montant net crédité sur son compte est : Montant Brut - Frais

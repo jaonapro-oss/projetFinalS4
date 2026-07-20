@@ -20,6 +20,11 @@ class CreatePrefixesTable extends Migration
                 'constraint' => '10',
                 'unique'     => true,
             ],
+            'operateur_id' => [
+                'type'       => 'INT',
+                'constraint' => 11,
+                'unsigned'   => true,
+            ],
             'actif' => [
                 'type'       => 'BOOLEAN',
                 'default'    => true,
@@ -34,6 +39,7 @@ class CreatePrefixesTable extends Migration
             ],
         ]);
         $this->forge->addKey('id', true);
+        $this->forge->addForeignKey('operateur_id', 'operateurs', 'id', 'CASCADE', 'CASCADE');
         $this->forge->createTable('prefixes');
     }
 

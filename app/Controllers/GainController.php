@@ -10,33 +10,69 @@ class GainController extends BaseController
     {
         $transactionModel = new TransactionModel();
 
-        // Requête pour récupérer le total des gains par type d'opération
-        // Uniquement pour SUCCESS, on ignore les transactions échouées (FAILED)
-        $gainsParType = $transactionModel->select('types_operation.nom as type_nom, types_operation.code as type_code, SUM(transactions.montant_frais) as total_gains')
-                                         ->join('types_operation', 'types_operation.id = transactions.type_operation_id')
-                                         ->where('transactions.statut', 'succes')
-                                         ->groupBy('transactions.type_operation_id')
-                                         ->findAll();
+        // Requête V2 : On somme notre part et la part des tiers distinctement
+        $gainsDetailles = $transactionModel->select('
+                                                types_operation.code as type_code, 
+                                                types_operation.nom as type_nom, 
+                                                SUM(transactions.part_notre_commission) as total_interne,
+                                                SUM(transactions.part_operateur_tiers) as total_tiers
+                                             ')
+            ->join('types_operation', 'types_operation.id = transactions.type_operation_id')
+            ->where('transactions.statut', 'succes')
+            ->groupBy('transactions.type_operation_id')
+            ->findAll();
 
-        $totalGeneral = 0;
+        // Initialisation de la structure de données
         $situation = [
-            'RETRAIT'   => 0.00,
-            'TRANSFERT' => 0.00,
-            'DEPOT'     => 0.00
+            'RETRAIT' => ['interne' => 0.00, 'tiers' => 0.00],
+            'TRANSFERT' => ['interne' => 0.00, 'tiers' => 0.00],
+            'DEPOT' => ['interne' => 0.00, 'tiers' => 0.00],
         ];
 
-        // Remplissage du tableau de situation
-        foreach ($gainsParType as $row) {
-            
-            if (isset($situation[$row['type_code']])) {
-                $situation[$row['type_code']] = (float)$row['total_gains'];
+        $totalGeneralInterne = 0.00;
+        $totalGeneralTiers = 0.00;
+
+        foreach ($gainsDetailles as $row) {
+            $code = $row['type_code'];
+            if (isset($situation[$code])) {
+                $situation[$code]['interne'] = (float) $row['total_interne'];
+                $situation[$code]['tiers'] = (float) $row['total_tiers'];
             }
-            $totalGeneral += (float)$row['total_gains'];
+            $totalGeneralInterne += (float) $row['total_interne'];
+            $totalGeneralTiers += (float) $row['total_tiers'];
         }
 
-        $data['situation']    = $situation;
-        $data['totalGeneral'] = $totalGeneral;
+        $data['situation'] = $situation;
+        $data['totalGeneralInterne'] = $totalGeneralInterne;
+        $data['totalGeneralTiers'] = $totalGeneralTiers;
+        $data['totalGlobal'] = $totalGeneralInterne + $totalGeneralTiers;
 
         return view('operator/gains/index', $data);
+    }
+
+
+    public function situationOperateurs()
+    {
+        $transactionModel = new TransactionModel();
+
+        // Récupération des volumes envoyés par opérateur (Uniquement pour les transactions validées)
+        $fluxOperateurs = $transactionModel->select('
+                                                operateurs.nom as operateur_nom,
+                                                operateurs.est_interne,
+                                                SUM(transactions.montant_brut) as volume_brut,
+                                                SUM(transactions.montant_net) as volume_net,
+                                                SUM(transactions.part_operateur_tiers) as commission_tiers,
+                                                COUNT(transactions.id) as total_transactions
+                                             ')
+            ->join('operateurs', 'operateurs.id = transactions.operateur_dest_id')
+            ->join('types_operation', 'types_operation.id = transactions.type_operation_id')
+            ->where('types_operation.code', 'TRANSFERT')
+            ->where('transactions.statut', 'succes')
+            ->groupBy('transactions.operateur_dest_id')
+            ->findAll();
+
+        $data['fluxOperateurs'] = $fluxOperateurs;
+
+        return view('operator/gains/situation_operateurs', $data);
     }
 }

@@ -18,24 +18,27 @@ class BaremeFraisModel extends Model
     protected $dateFormat       = 'datetime';
 
     /**
-     * Calcule le montant des frais pour un type d'opération et un montant donné
+     * Calcule le montant des frais de base + la surtaxe éventuelle de l'opérateur tiers
      */
-    public function calculerFrais($typeOperationId, $montant)
+    public function calculerFraisV2($typeOperationId, $montant, $operateurTiers = null)
     {
-        // On cherche le barème correspondant à la tranche de montant
         $bareme = $this->where('type_operation_id', $typeOperationId)
                        ->where('montant_min <=', $montant)
                        ->where('montant_max >=', $montant)
                        ->first();
 
         if (!$bareme) {
-            return 0.00; // Pas de barème trouvé = pas de frais appliqués par défaut
+            return 0.00;
         }
 
         $fraisFixe = (float)$bareme['frais_fixe'];
         $fraisPourcentage = (float)$bareme['frais_pourcentage'];
 
-        // Calcul final : part fixe + part en pourcentage
+        // Gestion de la surtaxe V2 si opérateur externe fourni
+        if ($operateurTiers && isset($operateurTiers['est_interne']) && $operateurTiers['est_interne'] == 0) {
+            $fraisPourcentage += (float)$operateurTiers['commission_supp_pourcentage'];
+        }
+
         $fraisCalculés = $fraisFixe + ($montant * ($fraisPourcentage / 100));
 
         return round($fraisCalculés, 2);
