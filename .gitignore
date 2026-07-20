@@ -1,0 +1,68 @@
+# -----------------------------
+# Dépendances
+# -----------------------------
+vendor/
+
+# Composer
+composer.phar
+
+# -----------------------------
+# Environnement
+# -----------------------------
+
+# -----------------------------
+# Fichiers générés
+# -----------------------------
+writable/cache/*
+!writable/cache/index.html
+
+writable/logs/*
+!writable/logs/index.html
+
+writable/session/*
+!writable/session/index.html
+
+writable/uploads/*
+!writable/uploads/index.html
+
+writable/debugbar/*
+
+# -----------------------------
+# Tests
+# -----------------------------
+phpunit.xml
+
+# -----------------------------
+# IDE
+# -----------------------------
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# -----------------------------
+# Système
+# -----------------------------
+.DS_Store
+Thumbs.db
+
+# -----------------------------
+# Fichiers temporaires
+# -----------------------------
+*.log
+*.tmp
+*.swp
+
+# -----------------------------
+# Node.js (si utilisé)
+# -----------------------------
+node_modules/
+npm-debug.log*
+yarn-error.log*
+pnpm-lock.yaml
+
+# -----------------------------
+# Build frontend (si utilisé)
+# -----------------------------
+dist/
+build/
