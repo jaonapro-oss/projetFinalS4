@@ -16,10 +16,10 @@
             </div>
             
             <p class="text-sm text-on-surface-variant leading-relaxed mb-6">
-                Saisissez un montant global. Il sera **équitablement divisé** entre tous les numéros valides listés ci-dessous.
+                Saisissez un montant global. Il sera **équitablement divisé** entre tous les destinataires valides du réseau.
             </p>
 
-            <form action="<?= base_url('client/transfert-multiple/store') ?>" method="post" class="space-y-6">
+            <form action="<?= base_url('client/transfert-multiple/store') ?>" method="post" id="form_transfert_multiple" class="space-y-6">
                 <?= csrf_field() ?>
 
                 <!-- Champ Montant Total -->
@@ -45,24 +45,26 @@
                 <!-- Section des Numéros Destinataires -->
                 <div class="space-y-3">
                     <label class="block text-sm font-bold text-secondary">
-                        Numéros des destinataires
+                        Numéros des destinataires (Réseau interne uniquement)
                     </label>
                     
                     <!-- Conteneur pour l'ajout dynamique -->
                     <div id="liste_numeros" class="space-y-3">
-                        <div class="flex items-center gap-2 item-numero">
-                            <div class="relative flex-1 rounded-xl shadow-sm">
-                                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                                    <span class="material-symbols-outlined text-secondary/50 text-[20px]">smartphone</span>
+                        <div class="item-numero">
+                            <div class="flex items-center gap-2">
+                                <div class="relative flex-1 rounded-xl shadow-sm">
+                                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                        <span class="material-symbols-outlined text-secondary/50 text-[20px]">smartphone</span>
+                                    </div>
+                                    <input type="text"
+                                           name="numeros[]"
+                                           placeholder="Ex: 033XXXXXXXX"
+                                           required
+                                           class="input-numero-dest block w-full pl-11 pr-4 py-3 bg-surface-container-low border border-outline-variant/60 rounded-xl font-medium text-secondary placeholder:text-secondary/40 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all duration-150">
                                 </div>
-                                <input type="text"
-                                       name="numeros[]"
-                                       placeholder="Ex: 033XXXXXXXX"
-                                       required
-                                       class="input-numero-dest block w-full pl-11 pr-4 py-3 bg-surface-container-low border border-outline-variant/60 rounded-xl font-medium text-secondary placeholder:text-secondary/40 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all duration-150">
+                                <div class="w-10"></div>
                             </div>
-                            <!-- Pas de bouton supprimer sur le premier élément pour en garder au moins un -->
-                            <div class="w-10"></div>
+                            <span class="error-msg text-xs text-error hidden mt-1 ml-1 font-medium">Ce préfixe n'est pas autorisé (numéro interne requis).</span>
                         </div>
                     </div>
 
@@ -74,26 +76,10 @@
                     </button>
                 </div>
 
-                <!-- Option frais de retrait -->
-                <div id="wrapper_frais_inclus" class="flex items-start gap-3 bg-surface-container-low p-4 rounded-xl border border-outline-variant/50 transition-all duration-200">
-                    <div class="flex items-center h-5">
-                        <input type="checkbox" 
-                               name="frais_retrait_inclus" 
-                               id="frais_retrait_inclus" 
-                               value="1" 
-                               class="w-4 h-4 text-primary rounded border-outline-variant focus:ring-primary">
-                    </div>
-                    <label for="frais_retrait_inclus" class="text-sm font-medium text-secondary cursor-pointer select-none leading-tight">
-                        Déduire les frais de retrait des montants envoyés 
-                        <span class="block text-xs text-on-surface-variant/70 mt-0.5 font-normal">
-                            Valable uniquement si TOUS les numéros saisis sont sur le réseau interne. Les frais de retrait seront calculés individuellement sur chaque montant divisé.
-                        </span>
-                    </label>
-                </div>
-
                 <!-- Bouton soumission -->
                 <button type="submit" 
-                        class="w-full flex items-center justify-center gap-2 py-4 bg-primary hover:opacity-90 text-white font-bold text-sm rounded-xl transition-all duration-150 active:scale-[0.98] shadow-md shadow-primary/10">
+                        id="btn_soumettre"
+                        class="w-full flex items-center justify-center gap-2 py-4 bg-primary hover:opacity-90 text-white font-bold text-sm rounded-xl transition-all duration-150 active:scale-[0.98] shadow-md shadow-primary/10 disabled:opacity-50 disabled:cursor-not-allowed">
                     <span class="material-symbols-outlined text-[20px]">payments</span>
                     Confirmer l'envoi multiple
                 </button>
@@ -106,46 +92,47 @@
 document.addEventListener('DOMContentLoaded', function () {
     const conteneur = document.getElementById('liste_numeros');
     const btnAjouter = document.getElementById('btn_ajouter_numero');
-    const wrapperFrais = document.getElementById('wrapper_frais_inclus');
-    const checkboxFrais = document.getElementById('frais_retrait_inclus');
+    const btnSoumettre = document.getElementById('btn_soumettre');
 
     let prefixesInternes = [];
 
-    // Charger les préfixes depuis l'API interne
+    // Charger les préfixes autorisés depuis l'API interne
     fetch('<?= base_url('api/prefixes-internes') ?>')
         .then(response => response.json())
         .then(data => {
             prefixesInternes = data;
             verifierTousLesNumeros();
         })
-        .catch(error => console.error('Erreur préfixes:', error));
+        .catch(error => console.error('Erreur lors du chargement des préfixes:', error));
 
     // Ajouter un nouveau champ numéro
     btnAjouter.addEventListener('click', function() {
         const div = document.createElement('div');
-        div.className = 'flex items-center gap-2 item-numero';
+        div.className = 'item-numero';
         div.innerHTML = `
-            <div class="relative flex-1 rounded-xl shadow-sm">
-                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <span class="material-symbols-outlined text-secondary/50 text-[20px]">smartphone</span>
+            <div class="flex items-center gap-2">
+                <div class="relative flex-1 rounded-xl shadow-sm">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                        <span class="material-symbols-outlined text-secondary/50 text-[20px]">smartphone</span>
+                    </div>
+                    <input type="text"
+                           name="numeros[]"
+                           placeholder="Ex: 033XXXXXXXX"
+                           required
+                           class="input-numero-dest block w-full pl-11 pr-4 py-3 bg-surface-container-low border border-outline-variant/60 rounded-xl font-medium text-secondary placeholder:text-secondary/40 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all duration-150">
                 </div>
-                <input type="text"
-                       name="numeros[]"
-                       placeholder="Ex: 033XXXXXXXX"
-                       required
-                       class="input-numero-dest block w-full pl-11 pr-4 py-3 bg-surface-container-low border border-outline-variant/60 rounded-xl font-medium text-secondary placeholder:text-secondary/40 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all duration-150">
+                <button type="button" class="btn-supprimer-numero w-10 h-10 flex items-center justify-center rounded-xl bg-error/10 text-error hover:bg-error/20 transition-colors">
+                    <span class="material-symbols-outlined text-[20px]">delete</span>
+                </button>
             </div>
-            <button type="button" class="btn-supprimer-numero w-10 h-10 flex items-center justify-center rounded-xl bg-error/10 text-error hover:bg-error/20 transition-colors">
-                <span class="material-symbols-outlined text-[20px]">delete</span>
-            </button>
+            <span class="error-msg text-xs text-error hidden mt-1 ml-1 font-medium">Ce préfixe n'est pas autorisé (numéro interne requis).</span>
         `;
         conteneur.appendChild(div);
         
-        // Lier l'événement de saisie au nouveau champ
         div.querySelector('.input-numero-dest').addEventListener('input', verifierTousLesNumeros);
     });
 
-    // Écouteur pour la suppression d'un champ
+    // Suppression d'un champ
     conteneur.addEventListener('click', function(e) {
         if (e.target.closest('.btn-supprimer-numero')) {
             e.target.closest('.item-numero').remove();
@@ -153,34 +140,44 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // Lier le premier champ natif
+    // Écoute sur le premier champ
     conteneur.querySelector('.input-numero-dest').addEventListener('input', verifierTousLesNumeros);
 
-    // Fonction globale pour activer/désactiver l'option frais si un numéro externe existe
+    // Contrôle strict de la validité de chaque numéro
     function verifierTousLesNumeros() {
-        const inputs = document.querySelectorAll('.input-numero-dest');
-        let tousInternes = true;
+        const items = document.querySelectorAll('.item-numero');
+        let tousValides = true;
 
-        inputs.forEach(input => {
+        items.forEach(item => {
+            const input = item.querySelector('.input-numero-dest');
+            const errorMsg = item.querySelector('.error-msg');
             const valeur = input.value.trim();
+
             if (valeur.length >= 3) {
                 const prefixe = valeur.substring(0, 3);
+                
                 if (!prefixesInternes.includes(prefixe)) {
-                    tousInternes = false; // Au moins un numéro est externe
+                    // Préfixe non reconnu comme interne
+                    tousValides = false;
+                    input.classList.add('border-error', 'focus:border-error', 'focus:ring-error/10');
+                    input.classList.remove('border-outline-variant/60', 'focus:border-primary');
+                    errorMsg.classList.remove('hidden');
+                } else {
+                    // Préfixe interne valide
+                    input.classList.remove('border-error', 'focus:border-error', 'focus:ring-error/10');
+                    input.classList.add('border-outline-variant/60', 'focus:border-primary');
+                    errorMsg.classList.add('hidden');
                 }
+            } else {
+                // Saisie incomplète, on réinitialise l'état visuel sans bloquer la saisie progressive
+                input.classList.remove('border-error', 'focus:border-error', 'focus:ring-error/10');
+                input.classList.add('border-outline-variant/60', 'focus:border-primary');
+                errorMsg.classList.add('hidden');
             }
         });
 
-        if (tousInternes) {
-            wrapperFrais.style.opacity = '1';
-            wrapperFrais.style.pointerEvents = 'auto';
-            checkboxFrais.disabled = false;
-        } else {
-            wrapperFrais.style.opacity = '0.4';
-            wrapperFrais.style.pointerEvents = 'none';
-            checkboxFrais.checked = false;
-            checkboxFrais.disabled = true;
-        }
+        // Verrouillage du bouton de validation si un préfixe invalide est détecté
+        btnSoumettre.disabled = !tousValides;
     }
 });
 </script>
