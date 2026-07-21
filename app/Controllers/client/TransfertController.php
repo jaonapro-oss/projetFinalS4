@@ -81,6 +81,8 @@ class TransfertController extends BaseController
         $montantFraisTotaux = 0.00;
         $montantNetRecu = 0.00;
         $totalADebiter = 0.00;
+        $f = 0;
+        $ff = 0;
 
         // --- CALCUL DES COMPOSANTES FINANCIÈRES V2 ---
         if ($isInterne) {
@@ -88,6 +90,11 @@ class TransfertController extends BaseController
                 // Utilisation du barème du RETRAIT
                 $fraisRetrait = $baremeModel->calculerFraisV2($typeRetrait['id'], $montantSaisi);
                 $fraisTransfert = $baremeModel->calculerFraisV2($typeTransfert['id'], $montantSaisi);
+                $f = $fraisTransfert;
+                $pourcentage = ($operateur['pourcentage'] * $fraisTransfert/100);
+                $fraisTransfert = $fraisTransfert - $pourcentage;
+                $ff = $fraisTransfert;
+
 
 
                 $montantFraisTotaux = $fraisRetrait + $fraisTransfert;
@@ -98,6 +105,10 @@ class TransfertController extends BaseController
             } else {
                 // Utilisation du barème du TRANSFERT
                 $fraisTransfert = $baremeModel->calculerFraisV2($typeTransfert['id'], $montantSaisi);
+                $f = $fraisTransfert;
+                $pourcentage = ($operateur['pourcentage'] * $fraisTransfert/100);
+                $fraisTransfert = $fraisTransfert - $pourcentage;
+                $ff = $fraisTransfert;
 
                 $montantFraisTotaux = $fraisTransfert;
                 $partNotreCommission = $fraisTransfert;
@@ -163,9 +174,10 @@ class TransfertController extends BaseController
 
         // Message de retour
         if ($isInterne) {
-            $msg = $fraisRetraitInclus
-                ? "Transfert effectué. Le destinataire recevra " . number_format($montantNetRecu, 2, ',', ' ') . " Ar (Frais de transfert et frais de retrait de " . number_format($montantFraisTotaux, 2, ',', ' ') . " Ar déjà déduits)."
-                : "Transfert effectué. " . number_format($montantNetRecu, 2, ',', ' ') . " Ar envoyés. Total débité : " . number_format($totalADebiter, 2, ',', ' ') . " Ar.";
+            $msg = $fraisRetraitInclus 
+                ? "Le frais de transfert doit etre " . $f . "mais avec un pourcentage de" . $operateur['pourcentage'] . "il devient" . $ff . ", envoye avec frais de retrait"
+                : "Le frais de transfert doit etre " . $f . "mais avec un pourcentage de" . $operateur['pourcentage'] . "il devient" . $ff ;
+                
         } else {
             $msg = "Transfert inter-réseau vers " . esc($operateur['nom']) . " finalisé avec succès.";
         }
@@ -264,7 +276,8 @@ class TransfertController extends BaseController
                 if ($fraisRetraitInclus) {
                     $fraisRetrait = $baremeModel->calculerFraisV2($typeRetrait['id'], $montantParNumero);
                     $fraisTransfert = $baremeModel->calculerFraisV2($typeTransfert['id'], $montantParNumero);
-                    
+                    $pourcentage = ($operateur['pourcentage'] * $fraisTransfert/100);
+                    $fraisTransfert = $fraisTransfert - $pourcentage;
                     
                     $montantFraisTotaux = $fraisRetrait + $fraisTransfert;
                     $partNotreCommission = $fraisTransfert;
@@ -272,6 +285,8 @@ class TransfertController extends BaseController
                     $montantNetRecu = $montantParNumero + $fraisRetrait ;
                 } else {
                     $fraisTransfert = $baremeModel->calculerFraisV2($typeTransfert['id'], $montantParNumero);
+                    $pourcentage = ($operateur['pourcentage'] * $fraisTransfert/100);
+                    $fraisTransfert = $fraisTransfert - $pourcentage;
                     $montantFraisTotaux = $fraisTransfert;
                     $partNotreCommission = $fraisTransfert;
                     $totalADebiterLigne = $montantParNumero + $fraisTransfert;

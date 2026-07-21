@@ -132,3 +132,5 @@ INSERT INTO baremes_frais (type_operation_id, montant_min, montant_max, frais_fi
 
 
 ALTER TABLE transactions ADD COLUMN code_groupe TEXT NULL;
+ALTER TABLE operateurs ADD COLUMN pourcentage INTEGER; 
+UPDATE operateurs SET pourcentage = 10 WHERE id = 1;
