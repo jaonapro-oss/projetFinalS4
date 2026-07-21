@@ -278,14 +278,8 @@ class TransfertController extends BaseController
                     $montantNetRecu = $montantParNumero;
                 }
             } else {
-                $fraisTransfert = $baremeModel->calculerFraisV2($typeTransfert['id'], $montantParNumero);
-                $partNotreCommission = $fraisTransfert;
-                $pourcentageCommissionTiers = (float) $operateur['commission_supp_pourcentage'];
-                $partOperateurTiers = ($montantParNumero * $pourcentageCommissionTiers) / 100;
-
-                $montantFraisTotaux = $partNotreCommission + $partOperateurTiers;
-                $totalADebiterLigne = $montantParNumero + $montantFraisTotaux;
-                $montantNetRecu = $montantParNumero;
+                return redirect()->back()->withInput()->with('error', "Meme operateur uniquement");
+            
             }
 
             $totalGeneralADebiter += $totalADebiterLigne;
