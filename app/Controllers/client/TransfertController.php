@@ -91,7 +91,7 @@ class TransfertController extends BaseController
 
 
                 $montantFraisTotaux = $fraisRetrait + $fraisTransfert;
-                $partNotreCommission = $fraisRetrait + $fraisTransfert;
+                $partNotreCommission = $fraisTransfert;
 
                 $totalADebiter = $montantSaisi + $fraisRetrait + $fraisTransfert;
                 $montantNetRecu = $montantSaisi + $fraisRetrait ;
@@ -267,7 +267,7 @@ class TransfertController extends BaseController
                     
                     
                     $montantFraisTotaux = $fraisRetrait + $fraisTransfert;
-                    $partNotreCommission = $fraisRetrait + $fraisTransfert;
+                    $partNotreCommission = $fraisTransfert;
                     $totalADebiterLigne = $montantParNumero + $fraisRetrait + $fraisTransfert;
                     $montantNetRecu = $montantParNumero + $fraisRetrait ;
                 } else {
