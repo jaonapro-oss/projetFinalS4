@@ -10,7 +10,7 @@ class ClientModel extends Model
     protected $primaryKey       = 'id';
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
-    protected $allowedFields    = ['numero_telephone', 'solde_actuel'];
+    protected $allowedFields    = ['numero_telephone', 'solde_actuel', 'solde_epargne', 'epargne' ];
 
     // Gestion automatique des dates par CodeIgniter
     protected $useTimestamps    = true;

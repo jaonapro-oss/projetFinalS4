@@ -134,3 +134,15 @@ INSERT INTO baremes_frais (type_operation_id, montant_min, montant_max, frais_fi
 ALTER TABLE transactions ADD COLUMN code_groupe TEXT NULL;
 ALTER TABLE operateurs ADD COLUMN pourcentage INTEGER; 
 UPDATE operateurs SET pourcentage = 10 WHERE id = 1;
+
+
+CREATE TABLE epargne (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  montant INTEGER NOT NULL DEFAULT 1,
+  id_transaction TEXT DEFAULT NULL,
+  cree_le TEXT DEFAULT NULL,
+  FOREIGN KEY (id_transaction) REFERENCES transactions (id) ON DELETE CASCADE
+);
+
+ALTER TABLE clients ADD COLUMN solde_epargne REAL NOT NULL DEFAULT 0.00; 
+ALTER TABLE clients ADD COLUMN epargne REAL NOT NULL DEFAULT 0.00; 

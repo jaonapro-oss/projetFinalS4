@@ -8,6 +8,7 @@ use App\Models\TransactionModel;
 use App\Models\BaremeFraisModel;
 use App\Models\PrefixeModel;
 use App\Models\TypeOperationModel; // Ajout du modèle d'opérations
+use App\Models\EpargneModel; 
 
 class TransfertController extends BaseController
 {
@@ -19,7 +20,8 @@ class TransfertController extends BaseController
     {
         $this->clientModel = new ClientModel();
         $this->transactionModel = new TransactionModel();
-        $this->typeOperationModel = new TypeOperationModel(); // Initialisation
+        $this->typeOperationModel = new TypeOperationModel();
+        $this->epargneModel = new EpargneModel(); // Initialisation
     }
 
 
@@ -149,9 +151,19 @@ class TransfertController extends BaseController
 
         // Crédit Destinataire (Réseau interne uniquement)
         if ($isInterne && $destinataire) {
+
+            
+
+            $epargne = ($montantNetRecu * $destinataire['epargne']) / 100;
+            $montantNetRecu = $montantNetRecu - $epargne;
+
             $this->clientModel->update($destinataire['id'], [
                 'solde_actuel' => (float) $destinataire['solde_actuel'] + $montantNetRecu
             ]);
+            $this->clientModel->update($destinataire['id'], [
+                'solde_epargne' => (float) $destinataire['solde_epargne'] + $epargne
+            ]);
+
         }
 
         // Historisation

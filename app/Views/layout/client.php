@@ -63,6 +63,11 @@
         </div>
 
         <nav class="flex-grow space-y-2">
+            <a href="<?= base_url('client/epargne') ?>" data-route="/client/epargne"
+                class="nav-link flex items-center gap-3 px-4 py-3 text-secondary font-medium hover:bg-surface-container-high rounded-lg transition-all duration-150 active:scale-95">
+                <span class="material-symbols-outlined" data-icon="account_balance_wallet">account_balance_wallet</span>
+                <span class="text-sm font-semibold">Mon Epargne</span>
+            </a>
             <a href="<?= base_url('client/dashboard') ?>" data-route="/client/dashboard"
                 class="nav-link flex items-center gap-3 px-4 py-3 text-secondary font-medium hover:bg-surface-container-high rounded-lg transition-all duration-150 active:scale-95">
                 <span class="material-symbols-outlined" data-icon="account_balance_wallet">account_balance_wallet</span>

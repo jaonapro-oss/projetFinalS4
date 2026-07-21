@@ -48,6 +48,9 @@ $routes->group('client', ['filter' => 'auth'], function ($routes) {
 
     $routes->get('dashboard', 'ClientDashboardController::index');
 
+    $routes->get('epargne', 'Client\PourcentageController::index');
+    $routes->post('epargne/store', 'Client\PourcentageController::store');
+
 
     $routes->get('depot', 'Client\DepotController::index');
     $routes->post('depot/store', 'Client\DepotController::store');

@@ -10,7 +10,7 @@ class OperateurModel extends Model
     protected $primaryKey       = 'id';
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
-    protected $allowedFields    = ['code', 'nom', 'est_interne', 'commission_supp_pourcentage', 'cree_le', 'modifie_le'];
+    protected $allowedFields    = ['code', 'nom', 'est_interne', 'commission_supp_pourcentage', 'cree_le', 'modifie_le', 'pourcentage'];
 
     protected $useTimestamps    = true;
     protected $createdField     = 'cree_le';
